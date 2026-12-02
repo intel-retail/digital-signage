@@ -138,7 +138,7 @@ services:
     command:
       - "-v"
       - "--external-ip=${HOST_IP}"
-      - "--user=${MTX_WEBRTCICESERVERS2_0_USERNAME:?Set MTX_WEBRTCICESERVERS2_0_USERNAME}:${MTX_WEBRTCICESERVERS2_0_PASSWORD:?Set MTX_WEBRTCICESERVERS2_0_PASSWORD}"
+      - "--user=${MTX_WEBRTCICESERVERS2_0_USERNAME}:${MTX_WEBRTCICESERVERS2_0_PASSWORD}"
       - "--realm=turn.local"
       - "--no-tls"
       - "--lt-cred-mech"

@@ -118,7 +118,7 @@ Then redeploy (see [Apply Changes](#apply-changes)). `AIG_INFERENCE_DEVICE` is c
 | Symptom | Check |
 |---|---|
 | `Device NPU is not available` in the `aig-server` log | `/dev/accel/accel0` is missing on the host or not mounted. Run `docker exec aig-server ls -l /dev/accel` and check `ACCEL_MOUNT_PATH`. |
-| The NPU is not listed by OpenVINO | `ZE_ENABLE_ALT_DRIVERS` must be `libze_intel_npu.so` (the v1.38 driver library name). `libze_intel_vpu.so` hides the NPU. |
+| The NPU is not listed by OpenVINO | `ZE_ENABLE_ALT_DRIVERS` must be `libze_intel_npu.so` (the v1.39.1 driver library name). `libze_intel_vpu.so` hides the NPU. |
 | Permission denied on `/dev/accel/accel0` | The container user is not in the device's group. Add the group ID to `group_add`. |
 | Very long first request after a restart | The compile cache is empty, the image size changed, or `aig/npu_cache` is not writable by `UID` (check `ls -ld aig/npu_cache`). |
 | `503` on every image request | Check the `aig-server` log for `Failed to load model on NPU`, fix the cause and restart `aig-server`. |

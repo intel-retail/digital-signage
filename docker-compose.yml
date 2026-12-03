@@ -233,6 +233,7 @@ services:
       - AIG_NPU_CACHE_DIR=${AIG_NPU_CACHE_DIR:-/opt/npu_cache} # Compiled-blob cache used when running on the NPU
       - BENCHMARK_MODE=${BENCHMARK_MODE:-false} # Stage timing stays off the normal serving path unless benchmarking
       - OPENVINO_LOG_LEVEL=3 # OpenVINO log level (0-4, where 0 is the most verbose)
+      - ONEDNN_MAX_CPU_ISA=${AIG_ONEDNN_MAX_CPU_ISA:-AVX512_CORE_AMX_FP16} # OpenVINO 2026.4.1 segfaults in its AVX10.2 CPU kernels
     depends_on:
       - ase-qdrant
     volumes:

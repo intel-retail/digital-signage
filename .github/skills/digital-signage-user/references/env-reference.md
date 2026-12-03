@@ -72,8 +72,8 @@ does not look at the LTX-Video model, so a missing video model never blocks `mak
 | `DOCKER_REGISTRY` | *(empty)* | Prefixed to **every** image name, including the model-download and DL Streamer images, so a wrong value breaks pulls. Include the trailing `/`, e.g. `localhost:5000/`. Also what `make push_images` pushes to |
 | `IMAGE_SUFFIX` | `2026.3.0` | Tag of the locally built `aig-server` and `web-ui` images (`intel/aig-server`, `intel/digital-signage-webui`); also reported by `/aig/versions` as the AIG version. Empty falls back to the tag `latest` |
 | `WEEKLY_BUILD_DATE` | *(empty)* | `yyyymmdd`. When set, the tag becomes `<IMAGE_SUFFIX>-<date>-weekly` to select a weekly-build image |
-| `AIG_SERVER_IMAGE`, `WEB_UI_IMAGE`, `DLSTREAMER_PIPELINE_SERVER_IMAGE` | `intel/aig-server`, `intel/digital-signage-webui`, `intel/dlstreamer-pipeline-server:2026.2.0-ubuntu24` | Image names; the first two get the tag above |
-| `MODEL_DOWNLOAD_IMAGE` | `intel/model-download:2026.2.0` | Image `make download_models` runs |
+| `AIG_SERVER_IMAGE`, `WEB_UI_IMAGE`, `DLSTREAMER_PIPELINE_SERVER_IMAGE` | `intel/aig-server`, `intel/digital-signage-webui`, `intel/dlstreamer-pipeline-server:2026.3.0-ubuntu24` | Image names; the first two get the tag above |
+| `MODEL_DOWNLOAD_IMAGE` | `intel/model-download:2026.3.0` | Image `make download_models` runs |
 | `MODEL_DOWNLOAD_PORT` | `8000` | Host port (bound to `127.0.0.1` only) for the model-download container; change it if 8000 is taken |
 
 `make build` builds with the tag above and `make up` runs `docker compose up -d`, so skipping

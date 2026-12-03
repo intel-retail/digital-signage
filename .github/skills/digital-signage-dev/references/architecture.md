@@ -42,15 +42,15 @@ and is only started by `scripts/download_models.sh` (see below).
 
 | Service / container | Image | Internal port | Depends on |
 |---|---|---|---|
-| `mqtt-broker` | `eclipse-mosquitto:2.0.22` | 1883 | — |
-| `ase-qdrant` | `qdrant/qdrant:v1.20.0-unprivileged` | 6333 (REST) | — |
-| `mediamtx` | `bluenviron/mediamtx:1.21.2` | 8889 (WHIP/WHEP) | — |
-| `coturn` | `coturn/coturn:4.18.0-alpine` | 3478 | — |
-| `dlstreamer-pipeline-server` | `intel/dlstreamer-pipeline-server:2026.2.0-ubuntu24` | 8080 | `mediamtx` |
+| `mqtt-broker` | `eclipse-mosquitto:2.1.4-alpine` | 1883 | — |
+| `ase-qdrant` | `qdrant/qdrant:v1.20.2-unprivileged` | 6333 (REST) | — |
+| `mediamtx` | `bluenviron/mediamtx:1.21.4` | 8889 (WHIP/WHEP) | — |
+| `coturn` | `coturn/coturn:4.19.2-alpine` | 3478 | — |
+| `dlstreamer-pipeline-server` | `intel/dlstreamer-pipeline-server:2026.3.0-ubuntu24` | 8080 | `mediamtx` |
 | `aig-server` | built from `aig/Dockerfile` | 5003 | `ase-qdrant` |
 | `web-ui` | built from `web-ui/Dockerfile` | 5000 (Flask), 5100 (MCP) | `mediamtx`, `aig-server` |
-| `nginx` (container `nginx_proxy`) | `nginx:1.31.7` | 15443 → **host 5000** | `web-ui`, `mqtt-broker`, `mediamtx`, `coturn` |
-| `model-download` (profile only) | `intel/model-download:2026.2.0` | 8000 → host `127.0.0.1:${MODEL_DOWNLOAD_PORT}` | — |
+| `nginx` (container `nginx_proxy`) | `nginx:1.31.9` | 15443 → **host 5000** | `web-ui`, `mqtt-broker`, `mediamtx`, `coturn` |
+| `model-download` (profile only) | `intel/model-download:2026.3.0` | 8000 → host `127.0.0.1:${MODEL_DOWNLOAD_PORT}` | — |
 
 Only two host ports exist during normal runs: **5000** (nginx, HTTPS) and **`COTURN_UDP_PORT`**
 (3478, TCP+UDP). Both are published on `${HOST_IP:-127.0.0.1}` — loopback unless `HOST_IP` is set

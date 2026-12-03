@@ -5,10 +5,14 @@ from video stream ingestion through product detection to advertisement delivery 
 
 ## High-Level Architecture
 
-The application consists of four main microservices (PID, AIG, ASe, Web UI), plus supporting
-services (MediaMTX, Mosquitto, Qdrant, COTURN) that communicate via MQTT and REST APIs.
+The application consists of three main microservices: the DL Streamer Pipeline Server (PID),
+the AIG server (which hosts ASe and the image and video ad generators), and the Web UI (which
+also hosts the MCP server). Supporting services (Mosquitto, Qdrant, MediaMTX, nginx, and
+optional COTURN) connect them via MQTT and REST APIs. The `model-download` service runs once
+to prepare models, and an optional QSR agent can consume Web UI events. Dashed lines in the
+diagram mark optional or setup flows.
 
-![Digital Signage Architecture](./_assets/Digital_Signage.png "digital signage architecture")
+![Digital Signage Architecture](./_assets/digital-signage-latest-arch-drawio.svg "digital signage architecture")
 
 ```
 Video Stream → PID (Detection) → MQTT → Web UI (Selection) → AIG or ASe (Ad) → Browser

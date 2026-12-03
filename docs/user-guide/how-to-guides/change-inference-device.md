@@ -65,7 +65,7 @@ The image model (SDXL-Turbo, INT8) can run on the Intel NPU. This applies to ima
   ```
 
 - No host user-mode NPU driver is needed. The `aig-server` image bundles the NPU driver
-  (`linux-npu-driver` v1.38.0) and Level Zero loader, so rebuild the image after pulling this change.
+  (`linux-npu-driver` v1.39.1) and Level Zero loader, so rebuild the image after pulling this change.
 - `make up` detects `/dev/accel` and passes it to the container through `ACCEL_MOUNT_PATH`. If you run
   `docker compose` directly, export it first (and `DRI_MOUNT_PATH=/dev/dri` for the GPU):
 

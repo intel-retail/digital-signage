@@ -44,6 +44,7 @@ All notable changes to this project are documented in this file.
 - Updated documentation navigation and references, fixed docs build links, and added submodule-clone instructions. ([#87]) ([#144]) ([#153]) ([9c5a9de]) ([7770edb]) ([861c5fb])
 - Added Ubuntu 26.04 deployment guidance, clarified Intel NPU setup, and documented how camera-driven ads resumed after agent ads ended. ([#163]) ([#200]) ([1a73b01])
 - Updated the changelog and release notes, refreshed release references, and fixed documentation formatting and Mermaid diagrams. ([#154]) ([#175]) ([#182]) ([#186]) ([#190]) ([#205])
+- Replaced the architecture diagrams with a single draw.io diagram covering MCP, video ads, Qdrant, and the optional QSR agent, and removed the unused diagram assets.
 
 ---
 [#206]: https://github.com/intel-retail/digital-signage/pull/206

@@ -29,22 +29,22 @@ RUN \
 RUN apt-get update && apt-get install -y --no-install-recommends curl libnuma1 ocl-icd-libopencl1 ca-certificates && rm -rf /var/lib/apt/lists/* && update-ca-certificates && \
     mkdir /tmp/gpu_deps && cd /tmp/gpu_deps && \
     # intel graphics compiler
-    curl --fail -L -O https://github.com/intel/intel-graphics-compiler/releases/download/v2.41.5/intel-igc-core-2_2.41.5+22716_amd64.deb && \
-    curl --fail -L -O https://github.com/intel/intel-graphics-compiler/releases/download/v2.41.5/intel-igc-opencl-2_2.41.5+22716_amd64.deb && \
+    curl --fail -L -O https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-core-2_2.43.9+23453_amd64.deb && \
+    curl --fail -L -O https://github.com/intel/intel-graphics-compiler/releases/download/v2.43.9/intel-igc-opencl-2_2.43.9+23453_amd64.deb && \
     #intel compute runtime
-    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.35.39758.10/intel-ocloc_26.35.39758.10-0_amd64.deb && \
-    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.35.39758.10/intel-opencl-icd_26.35.39758.10-0_amd64.deb && \
-    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.35.39758.10/libigdgmm12_22.10.0_amd64.deb && \
-    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.35.39758.10/libze-intel-gpu1_26.35.39758.10-0_amd64.deb && \
+    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-ocloc_26.44.40734.8-0_amd64.deb && \
+    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/intel-opencl-icd_26.44.40734.8-0_amd64.deb && \
+    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libigdgmm12_22.10.2_amd64.deb && \
+    curl --fail -L -O   https://github.com/intel/compute-runtime/releases/download/26.44.40734.8/libze-intel-gpu1_26.44.40734.8-0_amd64.deb && \
     # install all the debs and clean up
 	dpkg -i *.deb && rm -Rf /tmp/gpu_deps
 
 # Intel NPU user-mode driver (Level Zero loader + NPU driver/compiler/firmware)
 RUN apt-get update && apt-get install -y --no-install-recommends libtbb12 && rm -rf /var/lib/apt/lists/* && \
     mkdir /tmp/npu_deps && cd /tmp/npu_deps && \
-    curl --fail -L -O https://github.com/intel/linux-npu-driver/releases/download/v1.38.0/linux-npu-driver-v1.38.0.20260910-34487311128-ubuntu2404.tar.gz && \
+    curl --fail -L -O https://github.com/intel/linux-npu-driver/releases/download/v1.39.1/linux-npu-driver-v1.39.1.20261119-44517102376-ubuntu2404.tar.gz && \
     tar -xf linux-npu-driver-*.tar.gz && \
-    curl --fail -L -O https://snapshot.ppa.launchpadcontent.net/kobuk-team/intel-graphics/ubuntu/20260830T100000Z/pool/main/l/level-zero-loader/libze1_1.32.0-1~24.04~ppa1_amd64.deb && \
+    curl --fail -L -O https://snapshot.ppa.launchpadcontent.net/kobuk-team/intel-graphics/ubuntu/20261110T100000Z/pool/main/l/level-zero-loader/libze1_1.34.0-1~24.04~ppa1_amd64.deb && \
     dpkg -i *.deb && rm -Rf /tmp/npu_deps
 
 ARG DEBIAN_FRONTEND=noninteractive

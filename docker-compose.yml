@@ -5,7 +5,7 @@
 
 services:
   mqtt-broker:
-    image: eclipse-mosquitto:2.0.22
+    image: eclipse-mosquitto:2.1.4-alpine
     hostname: mqtt-broker
     read_only: true
     container_name: mqtt-broker
@@ -126,7 +126,7 @@ services:
     - app_network
 
   coturn:
-    image: coturn/coturn:4.19.0-alpine
+    image: coturn/coturn:4.19.2-alpine
     container_name: coturn
     read_only: true
     user: "1000:1000"
@@ -135,12 +135,18 @@ services:
     ports:
       - "${HOST_IP:-127.0.0.1}:${COTURN_UDP_PORT}:3478"
       - "${HOST_IP:-127.0.0.1}:${COTURN_UDP_PORT}:3478/udp"
-    command: ["-v"]  # Verbose mode for logging
+    command:
+      - "-v"
+      - "--external-ip=${HOST_IP}"
+      - "--user=${MTX_WEBRTCICESERVERS2_0_USERNAME}:${MTX_WEBRTCICESERVERS2_0_PASSWORD}"
+      - "--realm=turn.local"
+      - "--no-tls"
+      - "--lt-cred-mech"
     networks:
     - app_network
 
   ase-qdrant:
-    image: qdrant/qdrant:v1.20.1-unprivileged
+    image: qdrant/qdrant:v1.20.2-unprivileged
     hostname: ase-qdrant
     container_name: ase-qdrant
     user: "1000:1000"
@@ -227,6 +233,7 @@ services:
       - AIG_NPU_CACHE_DIR=${AIG_NPU_CACHE_DIR:-/opt/npu_cache} # Compiled-blob cache used when running on the NPU
       - BENCHMARK_MODE=${BENCHMARK_MODE:-false} # Stage timing stays off the normal serving path unless benchmarking
       - OPENVINO_LOG_LEVEL=3 # OpenVINO log level (0-4, where 0 is the most verbose)
+      - ONEDNN_MAX_CPU_ISA=${AIG_ONEDNN_MAX_CPU_ISA:-AVX512_CORE_AMX_FP16} # OpenVINO 2026.4.1 segfaults in its AVX10.2 CPU kernels
     depends_on:
       - ase-qdrant
     volumes:
@@ -329,7 +336,7 @@ services:
       - ./configs/nginx/certs:/opt/nginx/certs:rw
 
   nginx:
-    image: nginx:1.31.8
+    image: nginx:1.31.9
     container_name: nginx_proxy
     read_only: true
     user: "2999:2999" # Use a non-root user for security

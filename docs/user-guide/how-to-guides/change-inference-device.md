@@ -65,7 +65,7 @@ The image model (SDXL-Turbo, INT8) can run on the Intel NPU. This applies to ima
   ```
 
 - No host user-mode NPU driver is needed. The `aig-server` image bundles the NPU driver
-  (`linux-npu-driver` v1.38.0) and Level Zero loader, so rebuild the image after pulling this change.
+  (`linux-npu-driver` v1.39.1) and Level Zero loader, so rebuild the image after pulling this change.
 - `make up` detects `/dev/accel` and passes it to the container through `ACCEL_MOUNT_PATH`. If you run
   `docker compose` directly, export it first (and `DRI_MOUNT_PATH=/dev/dri` for the GPU):
 
@@ -118,7 +118,7 @@ Then redeploy (see [Apply Changes](#apply-changes)). `AIG_INFERENCE_DEVICE` is c
 | Symptom | Check |
 |---|---|
 | `Device NPU is not available` in the `aig-server` log | `/dev/accel/accel0` is missing on the host or not mounted. Run `docker exec aig-server ls -l /dev/accel` and check `ACCEL_MOUNT_PATH`. |
-| The NPU is not listed by OpenVINO | `ZE_ENABLE_ALT_DRIVERS` must be `libze_intel_npu.so` (the v1.38 driver library name). `libze_intel_vpu.so` hides the NPU. |
+| The NPU is not listed by OpenVINO | `ZE_ENABLE_ALT_DRIVERS` must be `libze_intel_npu.so` (the v1.39.1 driver library name). `libze_intel_vpu.so` hides the NPU. |
 | Permission denied on `/dev/accel/accel0` | The container user is not in the device's group. Add the group ID to `group_add`. |
 | Very long first request after a restart | The compile cache is empty, the image size changed, or `aig/npu_cache` is not writable by `UID` (check `ls -ld aig/npu_cache`). |
 | `503` on every image request | Check the `aig-server` log for `Failed to load model on NPU`, fix the cause and restart `aig-server`. |

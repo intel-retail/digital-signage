@@ -24,7 +24,7 @@ All notable changes to this project are documented in this file.
 - Updated Docker Compose and GitHub Actions dependencies and scan actions. ([#150]) ([#142]) ([#141]) ([#132]) ([#126]) ([#122]) ([#121]) ([#110]) ([#99]) ([#98]) ([#97]) ([#96]) ([#89]) ([#76]) ([#73]) ([#71]) ([#69]) ([#67]) ([#60]) ([#52]) ([#50]) ([#49]) ([#48]) ([#47]) ([#46])
 - Improved update and contributor workflows with grouped Dependabot updates, pip support, Ubuntu version filtering, CODEOWNERS, and a bug-report template. ([#108]) ([#51]) ([#45]) ([#123]) ([#124]) ([a527afc])
 - Bound published ports to the configured host address, with loopback as the default. ([#161])
-- Updated Digital Signage and supporting container image tags, including the DL Streamer Pipeline Server release candidate. ([#162]) ([#163]) ([#176]) ([#199]) ([#201]) ([#202]) ([#206])
+- Updated Digital Signage and supporting container image tags, including the DL Streamer Pipeline Server and model-download images. ([#162]) ([#163]) ([#176]) ([#199]) ([#201]) ([#202]) ([#206])
 - Updated the PyTorch version used by AIG and refreshed the third-party software notices. ([#191]) ([#156])
 
 ### Removed

@@ -6,11 +6,6 @@
 name: "[Digital Signage] PR workflow"
 run-name: "[Digital Signage] PR  workflow (by @${{ github.actor }} via ${{ github.event_name }})"
 on:
-  push:
-    branches:
-      - 'main'
-    paths:
-      - '**'
   pull_request:
     paths:
       - '**'

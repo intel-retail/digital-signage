@@ -136,11 +136,11 @@ build-performance-tools:
 	@if [ "$(COLLECT_METRICS)" = true ]; then log_dir=/tmp $(METRICS_COMPOSE) build benchmark; fi
 
 .PHONY: benchmark-configure-devices
-benchmark-configure-devices:
+benchmark-configure-devices: refuse_camera
 	@python3 -c 'import json,sys; from pathlib import Path; pid_device,aig_device,pid_file,env_file=sys.argv[1:]; assert pid_device in ("CPU","GPU","NPU"), "PID_DEVICE must be CPU, GPU, or NPU"; assert aig_device in ("CPU","GPU","NPU"), "AIG_DEVICE must be CPU, GPU, or NPU"; pid_path=Path(pid_file); config=json.loads(pid_path.read_text()); detection=config["config"]["pipelines"][0]["payload"]["parameters"]["detection-properties"]; pid_changed=detection["device"] != pid_device; detection["device"]=pid_device; pid_path.write_text(json.dumps(config,indent=4)+"\n") if pid_changed else None; env_path=Path(env_file); lines=env_path.read_text().splitlines(); key="AIG_INFERENCE_DEVICE="; found=any(line.startswith(key) for line in lines); updated=[key+aig_device if line.startswith(key) else line for line in lines]; updated=updated if found else updated+[key+aig_device]; env_path.write_text("\n".join(updated)+"\n") if updated != lines else None; print(f"PID_DEVICE={pid_device} in {pid_path}; AIG_DEVICE={aig_device} in {env_path}")' "$(PID_DEVICE)" "$(AIG_DEVICE)" "$(PID_CONFIG)" "$(AIG_ENV_FILE)"
 
 .PHONY: benchmark-stack-reset
-benchmark-stack-reset:
+benchmark-stack-reset: refuse_camera
 	@if [ "$(SKIP_BENCHMARK_STACK_RESET)" = true ]; then \
 		echo "Using the already prepared benchmark stack"; \
 	else \
@@ -154,39 +154,39 @@ benchmark-stack-reset:
 	fi
 
 .PHONY: benchmark-pid
-benchmark-pid: $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
+benchmark-pid: refuse_camera $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
 	$(MAKE) benchmark-stack-reset
 	$(call run_with_metrics,pid,$(BENCHMARK_PID_CMD))
 
 .PHONY: benchmark-aig
-benchmark-aig: $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
+benchmark-aig: refuse_camera $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
 	$(MAKE) benchmark-stack-reset
 	$(call run_with_metrics,aig,$(BENCHMARK_AIG_CMD))
 
 .PHONY: benchmark-web-ui
-benchmark-web-ui: $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
+benchmark-web-ui: refuse_camera $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
 	$(MAKE) benchmark-stack-reset
 	$(call run_with_metrics,web_ui,$(BENCHMARK_WEB_UI_CMD))
 
 .PHONY: benchmark-qdrant
-benchmark-qdrant: $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
+benchmark-qdrant: refuse_camera $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
 	$(MAKE) benchmark-stack-reset
 	$(call run_with_metrics,qdrant,$(BENCHMARK_QDRANT_CMD))
 
 .PHONY: benchmark-metrics
-benchmark-metrics: $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
+benchmark-metrics: refuse_camera $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
 	$(MAKE) benchmark-stack-reset
 	$(call run_with_metrics,host,sleep $(METRICS_DURATION))
 
 .PHONY: benchmark-e2e
-benchmark-e2e: $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
+benchmark-e2e: refuse_camera $(if $(filter true,$(SKIP_PERFORMANCE_TOOLS_BUILD)),,build-performance-tools) $(if $(filter true,$(SKIP_BENCHMARK_DEVICE_CONFIG)),,benchmark-configure-devices)
 	$(MAKE) benchmark-stack-reset
 	$(call run_with_metrics,e2e,$(BENCHMARK_E2E_CMD))
 	$(CONSOLIDATE_CMD)
 
 # Sequential so synthetic AIG/Qdrant load does not distort the live E2E capture.
 .PHONY: benchmark-all
-benchmark-all: build-performance-tools benchmark-configure-devices
+benchmark-all: refuse_camera build-performance-tools benchmark-configure-devices
 	$(MAKE) benchmark-stack-reset RUN_ID=$(RUN_ID)
 	$(MAKE) SKIP_BENCHMARK_STACK_RESET=true SKIP_BENCHMARK_DEVICE_CONFIG=true SKIP_PERFORMANCE_TOOLS_BUILD=true benchmark-aig RUN_ID=$(RUN_ID)
 	$(MAKE) SKIP_BENCHMARK_STACK_RESET=true SKIP_BENCHMARK_DEVICE_CONFIG=true SKIP_PERFORMANCE_TOOLS_BUILD=true benchmark-qdrant RUN_ID=$(RUN_ID)
@@ -195,7 +195,7 @@ benchmark-all: build-performance-tools benchmark-configure-devices
 
 # Consolidates RUN_ID=<timestamp> if given, otherwise the newest results/<timestamp> folder.
 .PHONY: consolidate-benchmarks
-consolidate-benchmarks:
+consolidate-benchmarks: refuse_camera
 	@dir="$(if $(filter command line environment,$(origin RUN_ID)),$(RUN_DIR),$$(ls -1d $(abspath $(RESULTS_ROOT))/[0-9]*_[0-9]*/ 2>/dev/null | sort | tail -n1))"; \
 	if [ -z "$$dir" ]; then echo "No results/<timestamp> folder found" >&2; exit 1; fi; \
 	python3 performance-tools/benchmark-scripts/benchmark_signage_consolidate_e2e.py --results "$$dir"
@@ -269,13 +269,44 @@ check_env_variables:
 		esac; \
 	done
 
+.PHONY: check_camera
+check_camera:
+	@if [ "$(BENCHMARK_MODE)" != true ]; then python3 scripts/camera.py --example-cmd "make demo" resolve "$(CAMERA)" >/dev/null; fi
+
+# CAMERA (in .env or on the command line) picks the video source: empty = sample video, usb,
+# /dev/videoN or rtsp://... Benchmarks (BENCHMARK_MODE=true) always use the sample video.
 .PHONY: up
-up: check_env_variables validate_host_ip check_models
+up: check_env_variables validate_host_ip check_models check_camera
 	@if [ "$(UP_SKIP_DOWN)" != true ]; then $(MAKE) down; fi
 	@mkdir -p "$${AIG_NPU_CACHE_HOST_DIR:-./aig/npu_cache}" ./configs/nginx/certs
 	@echo "Starting Docker containers..."
+	@if [ "$(BENCHMARK_MODE)" != true ]; then CAMERA="$(CAMERA)"; . ./scripts/camera_setup.sh || exit 1; fi; \
+	echo "BENCHMARK_MODE=$(BENCHMARK_MODE) $(DOCKER_COMPOSE) up -d"; \
 	BENCHMARK_MODE=$(BENCHMARK_MODE) $(DOCKER_COMPOSE) up -d
 	
+
+# Demo on the sample video, or on your camera with CAMERA=usb | /dev/videoN | rtsp://...
+# Stop it with `make down`. Camera setup lives in scripts/camera_setup.sh (run by `make up`).
+.PHONY: demo
+demo:
+	@CAMERA="$(CAMERA)" HEADLESS="$(HEADLESS)" ./scripts/demo.sh $(DEMO_ARGS)
+
+# `make demo foo`: swallow the extra word so demo.sh can answer Unknown use case "foo".
+ifneq ($(filter demo,$(MAKECMDGOALS)),)
+DEMO_ARGS := $(filter-out demo,$(MAKECMDGOALS))
+.PHONY: $(DEMO_ARGS)
+$(DEMO_ARGS): ;
+endif
+
+# Benchmarks always run on the sample video so results compare across machines.
+.PHONY: refuse_camera
+refuse_camera:
+	@if [ -n "$(strip $(CAMERA))" ] && [ "$(filter command line environment override,$(origin CAMERA))" != "" ]; then \
+		echo "Benchmarks run on the sample video so results can be compared across machines."; \
+		echo "CAMERA is for demos. To see this use case on your camera, run:"; \
+		echo "  make demo CAMERA=usb"; \
+		exit 1; \
+	fi
 
 # Health of the deployed stack: container state and restart counts, recent log errors,
 # and live probes of the web UI and AIG API endpoints. Exits non-zero on failures.
@@ -292,7 +323,7 @@ status: check_stack
 .PHONY: down
 down:
 	@echo "Stopping Docker containers...";
-	$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) down -v --remove-orphans
+	$(DOCKER_COMPOSE) --profile headless -f $(DOCKER_COMPOSE_FILE) down -v --remove-orphans
 
 # Push the docker images to docker registry, ensure to configure DOCKER_REGISTRY in .env
 # and have logged into that. Applies mainly when one is dealing with internal docker registry.
@@ -322,6 +353,8 @@ help:
 	@echo "  Benchmark targets collect CPU/GPU/NPU/memory/power metrics during the run; set COLLECT_METRICS=false to skip"
 	@echo "  make build_copyleft_sources - Build Docker containers including copyleft licensed sources"
 	@echo "  make up                     - Validate env and models, then start Docker containers"
+	@echo "  make demo                   - Start a demo on the sample video; CAMERA=usb | /dev/videoN | rtsp://... uses your camera"
+	@echo "                                (stop with make down; benchmark targets refuse CAMERA)"
 	@echo "  make down                   - Stop Docker containers and remove volumes"
 	@echo "  make status                 - Check stack health: containers, logs and endpoints"
 	@echo "  make check_stack            - Same as 'make status'"

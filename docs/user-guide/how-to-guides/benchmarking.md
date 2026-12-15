@@ -2,6 +2,9 @@
 
 This guide covers the full `make benchmark-all` workflow and explains the summary fields produced by the PID, AIG/ASe, Qdrant, Web UI, Docker-stats, host-metrics, and consolidated E2E outputs.
 
+Benchmarks run on the sample video, so every benchmark target (and `make consolidate-benchmarks`)
+refuses the `CAMERA` setting of `make demo`; see [Use a USB or IP Camera for a Demo](./configure-usb-camera.md).
+
 ## Before You Run
 
 Check the worktree, register the `performance-tools` submodule, then update it:

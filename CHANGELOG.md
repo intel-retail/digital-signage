@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 ## [2026.3] - December 2026
 
 ### Added
-- Added experimental Intel NPU inference for AIG SDXL-Turbo image ads; video ads supported CPU and GPU, but not NPU. ([#155]) ([#114])
+- Added `make demo` and a `CAMERA` setting (`usb`, `/dev/videoN`, or `rtsp://...`) to run the application on a USB or IP camera, with clear messages when a camera is missing or ambiguous; benchmark targets refuse `CAMERA` so results stay on the sample video. Intel NPU inference for AIG SDXL-Turbo image ads; video ads supported CPU and GPU, but not NPU. ([#155]) ([#114])
 - Added AI-generated video ads using LTX-Video, exposed through the `trigger_video_ad` MCP tool and the AIG API. ([#114])
 - Added MCP server tools for agent-driven ad selection and display control. ([#92])
 - Added benchmarking for ad selection, generation, delivery, and browser rendering. ([#137]) ([#148])

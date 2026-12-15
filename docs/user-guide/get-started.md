@@ -155,6 +155,8 @@ https://localhost:5000
 
 You should see the live video stream and dynamic advertisements.
 
+> [!TIP]
+> To see the application working in one step, run `make demo` after the models are downloaded. Add `CAMERA=usb` to use your USB camera. See [Use a USB or IP Camera for a Demo](./how-to-guides/configure-usb-camera.md). Stop it with `make down`.
 > [!NOTE]
 > For local systems with limited compute resources, launch Chrome with GPU acceleration disabled:
 >

@@ -69,7 +69,8 @@ services:
       - "/tmp:/tmp"
       - "./configs/pid/models/object_detection:/home/pipeline-server/object_detection"
       - "./configs/pid/videos:/home/pipeline-server/resources/externalvideos"
-      - ./configs/pid/config.json:/home/pipeline-server/config.json
+      # make demo CAMERA=... points PID_CONFIG_FILE at a generated config that reads the camera
+      - ${PID_CONFIG_FILE:-./configs/pid/config.json}:/home/pipeline-server/config.json
     group_add:
       # render group ID for ubuntu 20.04 host OS
       - "109"
@@ -79,6 +80,8 @@ services:
       - "992"
       # render group ID for ubuntu 26.04 host OS
       - "990"
+      # group of the USB camera chosen by make demo (video group by default)
+      - "${USB_CAMERA_GID:-44}"
     device_cgroup_rules:
       # Default run - device-cgroup-rule='c 189:* rmw'
       # Selective rules can be applied for deployment
@@ -89,9 +92,11 @@ services:
       # Following devices under /dev filesystem will be needed based on usecase
       # dri - GPU
       # accel - NPU
+      # usb-camera - the camera chosen by make demo CAMERA=usb|/dev/videoN (nothing otherwise)
       # Selective mount can be done for deployment as mounting whole /dev is not recommended
       - "${DRI_MOUNT_PATH:-/dev/null}:/dev/dri"
       - "${ACCEL_MOUNT_PATH:-/dev/null}:/dev/accel"
+      - "${USB_CAMERA_DEVICE:-/dev/null}:/dev/usb-camera"
 
   mediamtx:
     image: bluenviron/mediamtx:1.21.4
@@ -122,6 +127,35 @@ services:
       - MTX_WEBRTCICESERVERS2_0_URL=turn:${HOST_IP}:${COTURN_UDP_PORT}
       - MTX_WEBRTCICESERVERS2_0_USERNAME=${MTX_WEBRTCICESERVERS2_0_USERNAME}
       - MTX_WEBRTCICESERVERS2_0_PASSWORD=${MTX_WEBRTCICESERVERS2_0_PASSWORD}
+    ports:
+      # RTSP output for headless demos; make demo binds it to the box's network address only when
+      # there is no screen, loopback otherwise.
+      - "${RTSP_BIND_IP:-127.0.0.1}:8554:8554"
+    networks:
+    - app_network
+
+  # Headless demos only (profile "headless", started by make demo): VLC cannot decode the VP9 stream
+  # the pipeline publishes for WebRTC, so it is re-encoded to H.264 on path samplestream-h264.
+  rtsp-h264:
+    image: ${DOCKER_REGISTRY}${DLSTREAMER_PIPELINE_SERVER_IMAGE}
+    container_name: rtsp-h264
+    profiles: ["headless"]
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i rtsp://mediamtx:8554/samplestream \
+            -an -r 25 -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 50 \
+            -f rtsp -rtsp_transport tcp rtsp://mediamtx:8554/samplestream-h264
+          sleep 2
+        done
+    depends_on:
+      - mediamtx
     networks:
     - app_network
 

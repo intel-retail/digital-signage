@@ -65,6 +65,23 @@ for ((i = 0; i < WAIT_SECONDS; i += 3)); do
 done
 $ready || echo "The demo is still starting. Check progress with: make status"
 
+# The web UI answers before the pipeline has loaded its model and received its first frame, so the
+# video would show "stream not available". Wait for the stream to go online before saying it is ready.
+pipeline_streaming() {
+    # The stream is up once mediamtx reports the path online (a few seconds after frames start).
+    docker logs mediamtx 2>&1 | grep -q "\[path ${RTSP_PATH}\] stream is available"
+}
+echo "Waiting for the video stream (loading the detection model can take a minute)..."
+streaming=false
+for ((i = 0; i < WAIT_SECONDS; i += 3)); do
+    if pipeline_streaming; then streaming=true; break; fi
+    sleep 3
+done
+if ! $streaming; then
+    echo "No video frames yet. For a camera, check it is not in use by another program and that it streams;"
+    echo "see: make status and docker logs dlstreamer-pipeline-server"
+fi
+
 echo
 if $headless; then
     echo "Headless demo running. From another machine on the same network, run:"

@@ -107,6 +107,14 @@ device to the `dlstreamer-pipeline-server` container through the optional `PID_C
 `USB_CAMERA_DEVICE` and `USB_CAMERA_GID` variables in `docker-compose.yml`. Without `CAMERA` they
 fall back to the normal config and no camera. `configs/pid/config.json` is not modified.
 
+## Ads for Any Object
+
+On a live camera (`CAMERA` set), `make demo` sets `AD_ALLOW_UNKNOWN_PRODUCTS=true`, so any object the
+model detects gets an ad built from its label, even if it has no row in
+`web-ui/ProductAssociations.csv`. Catalogue items still use their configured cross-sell ads. The
+sample video keeps the default (`false`); set `AD_ALLOW_UNKNOWN_PRODUCTS=true` in `.env` to enable it there too.
+The first ad after a start takes about 20 seconds while the image model loads; later ads take about 3-4 seconds.
+
 ## Benchmarks Use the Sample Video
 
 Benchmarks run on the sample video so results can be compared across machines. Every

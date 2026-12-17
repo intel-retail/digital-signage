@@ -28,12 +28,14 @@ case "$camera_kind" in
         export USB_CAMERA_DEVICE="$camera_value"
         USB_CAMERA_GID=$(stat -c '%g' "$camera_value")
         export USB_CAMERA_GID
+        export AD_ALLOW_UNKNOWN_PRODUCTS=true # a live camera can show any object, not only catalogue items
         ;;
     rtsp)
         echo "Using IP camera $camera_name."
         python3 scripts/demo_pipeline.py rtsp "$camera_value" "$CAMERA_DEMO_DIR/pid-config.json" || return 1
         export PID_CONFIG_FILE="$CAMERA_DEMO_DIR/pid-config.json"
         export RTSP_CAMERA_IP="${camera_name%:*}" # added to no_proxy for the pipeline server
+        export AD_ALLOW_UNKNOWN_PRODUCTS=true
         ;;
     *)
         echo "Using the sample video."

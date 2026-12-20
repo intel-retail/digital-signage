@@ -178,7 +178,7 @@ jobs:
           - dockerfile-path: web-ui/Dockerfile
             output-report-path: trivy-webui-dockerfile.json
             scan-name: Digital Signage Web UI Dockerfile
-    uses: open-edge-platform/edge-ai-libraries/.github/workflows/trivy-config-mode.yaml@52ea454a8c94f790190c6c624a73d3d8a2a02e12
+    uses: open-edge-platform/edge-ai-libraries/.github/workflows/trivy-config-mode.yaml@4086a53a3013c7dcccc2311727c8a34d03463c8e
     with:
       dockerfile-path: ${{ matrix.dockerfile-path }}
       trivy-report-format: 'json'
@@ -364,12 +364,12 @@ jobs:
           persist-credentials: false
 
       - name: Initialize CodeQL
-        uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           languages: 'python'
 
       - name: Perform CodeQL Analysis
-        uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
+        uses: github/codeql-action/analyze@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6
         with:
           category: "/language:python"
           upload: "never"

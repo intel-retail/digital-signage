@@ -159,6 +159,32 @@ services:
     networks:
     - app_network
 
+  # Headless demos only: publishes the detection video and the current generated ad side by side on
+  # path samplestream-ads, so the vlc link shows the ads too (there is no browser to show them).
+  rtsp-ads:
+    image: ${DOCKER_REGISTRY}${DLSTREAMER_PIPELINE_SERVER_IMAGE}
+    container_name: rtsp-ads
+    profiles: ["headless"]
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges
+    entrypoint: ["python3", "/opt/rtsp_ads.py"]
+    environment:
+      SOURCE_URL: rtsp://mediamtx:8554/samplestream-h264
+      TARGET_URL: rtsp://mediamtx:8554/samplestream-ads
+      AD_URL: http://web-ui:5000/get_current_advertisement
+    volumes:
+      - ./scripts/rtsp_ads.py:/opt/rtsp_ads.py:ro
+    tmpfs:
+      - /tmp
+    depends_on:
+      - rtsp-h264
+      - web-ui
+    networks:
+    - app_network
+
   coturn:
     image: coturn/coturn:4.19.2-alpine
     container_name: coturn

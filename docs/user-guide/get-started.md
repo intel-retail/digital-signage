@@ -156,7 +156,16 @@ https://localhost:5000
 You should see the live video stream and dynamic advertisements.
 
 > [!TIP]
-> To see the application working in one step, run `make demo` after the models are downloaded. Add `CAMERA=usb` to use your USB camera. See [Use a USB or IP Camera for a Demo](./how-to-guides/configure-usb-camera.md). Stop it with `make down`.
+> To see the application working in one step, run `make demo` after the models are downloaded. Add `CAMERA=usb` to use your USB camera. Stop it with `make down`.
+>
+> | Command | What it does |
+> |---|---|
+> | `make demo` | Runs on the sample video and opens the web UI in a browser |
+> | `make demo CAMERA=usb` | Runs on the one USB camera found (`CAMERA=/dev/video2` picks a specific one, `CAMERA=rtsp://...` an IP camera) |
+> | `HEADLESS=1 make demo` | For a box without a screen (also automatic when no display is present): prints a `vlc rtsp://<box-ip>:8554/samplestream-ads` link that shows the detection video and the generated ads from another machine |
+>
+> See [Use a USB or IP Camera for a Demo](./how-to-guides/configure-usb-camera.md) for details.
+
 > [!NOTE]
 > For local systems with limited compute resources, launch Chrome with GPU acceleration disabled:
 >

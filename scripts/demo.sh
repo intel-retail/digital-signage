@@ -49,7 +49,7 @@ if $headless; then
     address="$(box_address)"
     export RTSP_BIND_IP="$address"
     export COMPOSE_PROFILES=headless
-    RTSP_PATH=samplestream-h264
+    RTSP_PATH=samplestream-ads
 fi
 
 "${MAKE:-make}" up CAMERA="$CAMERA"
@@ -86,7 +86,8 @@ echo
 if $headless; then
     echo "Headless demo running. From another machine on the same network, run:"
     echo "  vlc rtsp://${address}:${RTSP_PORT}/${RTSP_PATH}"
-    echo "(The stream appears a few seconds after the demo starts.)"
+    echo "It shows the detection video (left) and the generated ad (right); the first ad takes about 20s."
+    echo "Detection video only: vlc rtsp://${address}:${RTSP_PORT}/samplestream-h264"
 elif command -v xdg-open >/dev/null 2>&1; then
     echo "Opening the demo in your browser: $url"
     xdg-open "$url" >/dev/null 2>&1 &

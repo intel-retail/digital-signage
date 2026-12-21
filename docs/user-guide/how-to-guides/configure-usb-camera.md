@@ -32,12 +32,21 @@ The demo validates `CAMERA` before it starts anything, then starts all services.
   prints a link to open from another machine on the same network, using the box's network address:
 
   ```text
-  vlc rtsp://10.0.0.5:8554/samplestream-h264
+  vlc rtsp://10.0.0.5:8554/samplestream-ads
   ```
 
-  The pipeline's WebRTC stream is VP9, which VLC cannot play, so headless mode also starts a small
-  `rtsp-h264` service (compose profile `headless`) that re-encodes it to H.264 on the CPU. It is
-  removed by `make down`.
+  This stream shows the detection video (left) and the current generated ad (right), so the ads
+  are visible without a browser. Before the first ad is ready (about 20 seconds, while the image
+  model loads) the right half reads "Waiting for an ad...". Paste only the `rtsp://...` address
+  into VLC (Media > Open Network Stream). The detection video alone is on
+  `rtsp://10.0.0.5:8554/samplestream-h264`.
+
+  The pipeline's WebRTC stream is VP9, which VLC cannot play, so headless mode also starts two
+  small services (compose profile `headless`): `rtsp-h264` re-encodes it to H.264, and `rtsp-ads`
+  (`scripts/rtsp_ads.py`) asks the web UI for the current ad the way a browser tab does and
+  composes it next to the video. Only image ads are shown; a video ad (LTX-Video) is skipped. Both
+  services use the CPU and are removed by `make down`. They exist only in headless mode, so the
+  browser flow and the ad pipeline are unchanged.
 
   The RTSP port (8554) is published on the box's network address only in this mode. Otherwise it
   stays on loopback. The web UI is also available at `https://<HOST_IP>:5000`.

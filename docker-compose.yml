@@ -99,7 +99,7 @@ services:
       - "${USB_CAMERA_DEVICE:-/dev/null}:/dev/usb-camera"
 
   mediamtx:
-    image: bluenviron/mediamtx:1.21.4
+    image: bluenviron/mediamtx:1.22.1
     container_name: mediamtx
     restart: unless-stopped
     read_only: true
@@ -217,7 +217,7 @@ services:
     - app_network
 
   ase-qdrant:
-    image: qdrant/qdrant:v1.20.2-unprivileged
+    image: qdrant/qdrant:v1.20.3-unprivileged
     hostname: ase-qdrant
     container_name: ase-qdrant
     user: "1000:1000"

@@ -25,7 +25,11 @@ SCRIPTS_DIR = ./scripts
 CHECK_STACK_SCRIPT = $(SCRIPTS_DIR)/check-stack.sh
 
 # Keep a CAMERA given on the command line or in the environment: including .env replaces it.
+# Exported so recursive makes keep the first decision instead of seeing .env's CAMERA as given.
+ifeq ($(origin CAMERA_GIVEN),undefined)
 CAMERA_GIVEN := $(if $(filter command line environment override,$(origin CAMERA)),$(CAMERA))
+endif
+export CAMERA_GIVEN
 
 include $(ENV_FILE)
 export $(shell sed 's/=.*//' $(ENV_FILE))

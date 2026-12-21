@@ -271,10 +271,13 @@ def resolve_device(path, example_cmd):
 
 
 def resolve_rtsp(url):
-    parts = urlsplit(url)
+    try:
+        parts = urlsplit(url)
+        port = parts.port or 554
+    except ValueError:
+        raise CameraError(INVALID_CAMERA) from None
     if not parts.hostname or re.search(r"[\s\"']", url):
         raise CameraError(INVALID_CAMERA)
-    port = parts.port or 554
     try:
         socket.create_connection((parts.hostname, port), timeout=3).close()
     except OSError:

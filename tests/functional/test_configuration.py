@@ -123,6 +123,8 @@ def test_demo_camera_messages(tmp_path):
         ("usb", "No USB camera found. Check that it's plugged in, then run ls /dev/video* to confirm it shows up."),
         ("/dev/video999", "Camera /dev/video999 not found."),
         ("webcam", "CAMERA must be usb, a device path such as /dev/video2"),
+        ("rtsp://camera:abc/live", "CAMERA must be usb, a device path such as /dev/video2"),
+        ("rtsp://[bad/live", "CAMERA must be usb, a device path such as /dev/video2"),
     ]
     for camera, message in cases:
         result = exec_command(

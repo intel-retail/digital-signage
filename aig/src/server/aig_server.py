@@ -68,6 +68,7 @@ class AigServer:
             logger.warning(f"[AIG] Image pipeline warm-up failed ({e}); it will be retried on the first ad request")
 
     def run(self, hostname : str = "0.0.0.0", pport : int = AigServerMetadata.get_rest_server_port()): # nosec B104
+        AigServerMetadata()  # initialise the singleton before the preload threads use it
         if AigServerMetadata.should_preload_image_model():
             threading.Thread(target=AigServer._warm_up_image_pipeline, name="image-warmup", daemon=True).start()
         else:

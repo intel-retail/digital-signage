@@ -125,7 +125,7 @@ services:
       - MTX_WEBRTCTRACKGATHERTIMEOUT=20s
       - MTX_WEBRTC=yes
       - MTX_RTSPTRANSPORTS=tcp
-      # Anyone may watch; only containers on the Docker networks (and this host) may publish, so
+      # Anyone may watch; only containers on the app network (APP_NETWORK_SUBNET) and this host may publish, so
       # another machine on the LAN cannot replace the streams exposed for headless demos.
       - MTX_AUTHINTERNALUSERS_0_USER=any
       - MTX_AUTHINTERNALUSERS_0_PASS=
@@ -133,7 +133,7 @@ services:
       - MTX_AUTHINTERNALUSERS_0_PERMISSIONS_1_ACTION=playback
       - MTX_AUTHINTERNALUSERS_1_USER=any
       - MTX_AUTHINTERNALUSERS_1_PASS=
-      - MTX_AUTHINTERNALUSERS_1_IPS=127.0.0.1/32,172.16.0.0/12
+      - MTX_AUTHINTERNALUSERS_1_IPS=127.0.0.1/32,${APP_NETWORK_SUBNET:-172.28.64.0/24}
       - MTX_AUTHINTERNALUSERS_1_PERMISSIONS_0_ACTION=publish
       - MTX_WEBRTCICESERVERS2_0_URL=turn:${HOST_IP}:${COTURN_UDP_PORT}
       - MTX_WEBRTCICESERVERS2_0_USERNAME=${MTX_WEBRTCICESERVERS2_0_USERNAME}
@@ -489,6 +489,10 @@ services:
 networks:
   app_network:
     driver: bridge
+    ipam:
+      config:
+        # Fixed so mediamtx can allow publishing from this subnet only; set APP_NETWORK_SUBNET if it clashes.
+        - subnet: ${APP_NETWORK_SUBNET:-172.28.64.0/24}
 
 volumes:
   vol_pipeline_root:

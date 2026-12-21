@@ -24,8 +24,14 @@ HELM_PACKAGE_SCRIPT = ./package_helm.sh
 SCRIPTS_DIR = ./scripts
 CHECK_STACK_SCRIPT = $(SCRIPTS_DIR)/check-stack.sh
 
+# Keep a CAMERA given on the command line or in the environment: including .env replaces it.
+CAMERA_GIVEN := $(if $(filter command line environment override,$(origin CAMERA)),$(CAMERA))
+
 include $(ENV_FILE)
 export $(shell sed 's/=.*//' $(ENV_FILE))
+ifneq ($(CAMERA_GIVEN),)
+CAMERA := $(CAMERA_GIVEN)
+endif
 
 # Default values
 KEY_LENGTH=3072
@@ -132,7 +138,7 @@ update-submodules:
 	@echo "Submodules updated successfully."
 
 .PHONY: build-performance-tools
-build-performance-tools:
+build-performance-tools: refuse_camera
 	@if [ "$(COLLECT_METRICS)" = true ]; then log_dir=/tmp $(METRICS_COMPOSE) build benchmark; fi
 
 .PHONY: benchmark-configure-devices
@@ -301,7 +307,7 @@ endif
 # Benchmarks always run on the sample video so results compare across machines.
 .PHONY: refuse_camera
 refuse_camera:
-	@if [ -n "$(strip $(CAMERA))" ] && [ "$(filter command line environment override,$(origin CAMERA))" != "" ]; then \
+	@if [ -n "$(strip $(CAMERA_GIVEN))" ]; then \
 		echo "Benchmarks run on the sample video so results can be compared across machines."; \
 		echo "CAMERA is for demos. To see this use case on your camera, run:"; \
 		echo "  make demo CAMERA=usb"; \

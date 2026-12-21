@@ -23,7 +23,7 @@ DECODE = "videoconvert ! video/x-raw,format=BGR ! "
 
 
 def usb_source(container_path, host_path):
-    """Raw cameras go straight to videoconvert; MJPEG-only cameras need jpegdec first."""
+    """Raw cameras go straight to videoconvert; MJPEG-only cameras need jpegdec, H.264/HEVC-only ones decodebin."""
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     import camera
 
@@ -34,6 +34,8 @@ def usb_source(container_path, host_path):
     raw = formats - {"MJPG", "JPEG", "H264", "HEVC"}
     if formats and not raw and formats & {"MJPG", "JPEG"}:
         return f"v4l2src device={container_path} ! image/jpeg ! jpegdec ! "
+    if formats and not raw:
+        return f"v4l2src device={container_path} ! decodebin ! "
     return f"v4l2src device={container_path} ! "
 
 
@@ -62,7 +64,9 @@ def main(argv):
             print(f"Pipeline {pipeline['name']} has no {TAIL_START} element to attach the camera to.", file=sys.stderr)
             return 1
         pipeline["pipeline"] = build_source(kind, value, host_path) + DECODE + tail[tail.index(TAIL_START):]
-    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    out_dir = os.path.dirname(os.path.abspath(out))
+    os.makedirs(out_dir, mode=0o700, exist_ok=True)
+    os.chmod(out_dir, 0o700)  # the config can hold RTSP credentials, also in an existing directory
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(config, handle, indent=4)
         handle.write("\n")

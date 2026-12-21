@@ -34,7 +34,7 @@ PANEL_WIDTH = int(os.getenv("PANEL_WIDTH", "960"))
 PANEL_HEIGHT = int(os.getenv("PANEL_HEIGHT", "1080"))
 AD_FILE = os.path.join(os.getenv("AD_DIR", "/tmp"), "current_ad.jpg")
 POLL_SECONDS = 1.0
-CLIENT_ID = "rtsp-stream"
+CLIENT_ID = f"rtsp-stream-{time.time_ns()}"  # fresh per process: the web UI tracks which clients got the current ad
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("rtsp-ads")

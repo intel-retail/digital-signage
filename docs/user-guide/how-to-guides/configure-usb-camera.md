@@ -49,7 +49,8 @@ The demo validates `CAMERA` before it starts anything, then starts all services.
   browser flow and the ad pipeline are unchanged.
 
   The RTSP port (8554) is published on the box's network address only in this mode. Otherwise it
-  stays on loopback. The web UI is also available at `https://<HOST_IP>:5000`.
+  stays on loopback. Other machines can watch the streams but cannot publish to them: only the
+  containers and this host can. RTSP is served over TCP only. The web UI is also available at `https://<HOST_IP>:5000`.
 
 `make demo foo` (any word after `demo`) prints `Unknown use case "foo".` with the list of use
 cases and starts nothing. Stop the demo with:

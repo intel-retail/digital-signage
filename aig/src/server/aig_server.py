@@ -70,6 +70,8 @@ class AigServer:
     def run(self, hostname : str = "0.0.0.0", pport : int = AigServerMetadata.get_rest_server_port()): # nosec B104
         if AigServerMetadata.should_preload_image_model():
             threading.Thread(target=AigServer._warm_up_image_pipeline, name="image-warmup", daemon=True).start()
+        else:
+            logger.info("[AIG] Image model warm-up skipped (AIG_PRELOAD_IMAGE_MODEL is disabled)")
         if AigServerMetadata.should_preload_video_model():
             # Background thread so the REST server (images, ASe) is available while the model loads
             threading.Thread(target=AigServer._preload_video_model, name="video-preload", daemon=True).start()

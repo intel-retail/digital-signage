@@ -52,6 +52,9 @@ if $headless; then
     RTSP_PATH=samplestream-ads
 fi
 
+# Check the camera first so a bad CAMERA is reported before any setup checks.
+python3 scripts/camera.py --example-cmd "make demo" resolve "$CAMERA" >/dev/null
+
 "${MAKE:-make}" up CAMERA="$CAMERA"
 
 # Published ports bind to HOST_IP (loopback by default); `make` exports it from .env.

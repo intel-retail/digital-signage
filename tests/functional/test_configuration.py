@@ -106,6 +106,16 @@ def test_benchmark_refuses_camera(target):
     )
 
 
+def test_benchmark_refuses_camera_from_environment():
+    logger.info("TC_CFG_003: CAMERA exported in the environment must be refused although .env sets CAMERA=")
+    result = exec_command(["make", "--no-print-directory", "benchmark-pid"], capture_output=True,
+                          env={**os.environ, "CAMERA": "usb"})
+    assert_condition(
+        result.returncode != 0 and "CAMERA is for demos." in result.stdout,
+        f"benchmark-pid accepted CAMERA from the environment:\n{result.stdout}{result.stderr}",
+    )
+
+
 def test_demo_camera_messages(tmp_path):
     logger.info("TC_CFG_004: make demo must reject an unusable CAMERA before starting anything")
     env = {**os.environ, "PWD": str(APP_ROOT), "CAMERA_SYSFS_DIR": str(tmp_path)}

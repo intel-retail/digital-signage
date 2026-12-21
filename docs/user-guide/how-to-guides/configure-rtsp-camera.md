@@ -3,6 +3,11 @@
 Instead of a simulation video, the Product Identification (PID) service can ingest a live RTSP
 camera stream for real-time product detection.
 
+> [!TIP]
+> To try a USB camera or an RTSP camera without editing any file, use `make demo CAMERA=...`. See
+> [Use a USB or IP Camera for a Demo](./configure-usb-camera.md). The manual steps below remain
+> the way to run a camera in a permanent deployment.
+
 ## Prerequisites
 
 - Obtain the RTSP URI from your camera software. You can test the URI with, for example, the VLC media player before configuring it here.

@@ -347,6 +347,11 @@ class AigServerMetadata:
         return os.getenv('AIG_KEEP_MODEL_IN_MEMORY', 'false').lower() == 'true'
 
     @staticmethod
+    def should_preload_image_model():
+        """Load and warm up the image model at server start (true) instead of on the first ad request (false)."""
+        return os.getenv('AIG_PRELOAD_IMAGE_MODEL', 'false').strip().lower() == 'true'
+
+    @staticmethod
     def should_preload_video_model():
         """Load the video model at server start (true) instead of on the first video request (false)."""
         return os.getenv('AIG_PRELOAD_VIDEO_MODEL', 'false').strip().lower() == 'true'

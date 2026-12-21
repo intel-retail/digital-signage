@@ -7,6 +7,7 @@ Changing input source, inference device, models, and ad content. Every change he
 
 - [Where the knobs live](#where-the-knobs-live)
 - [Switch the simulation video](#switch-the-simulation-video)
+- [Use a live camera for a demo](#use-a-live-camera-for-a-demo)
 - [Use a live RTSP camera](#use-a-live-rtsp-camera)
 - [Change the inference device](#change-the-inference-device)
 - [Swap the detection model](#swap-the-detection-model)
@@ -62,6 +63,17 @@ ffmpeg -i input.mp4 -c:v libx264 -an configs/pid/videos/my_video.avi
 Detection quality depends on the video containing objects in the YOLO11s class set that also
 appear as `primary_product` values in `ProductAssociations.csv`. A video full of products the
 CSV doesn't list will detect fine and generate no ads.
+
+## Use a live camera for a demo
+
+`make demo` runs the stack on the sample video; `make demo CAMERA=usb` runs it on the one USB
+camera found, `CAMERA=/dev/videoN` on a specific one, `CAMERA=rtsp://...` on an IP camera. Stop
+with `make down`. `scripts/camera.py` validates `CAMERA` and prints the user-facing messages
+before anything starts; `make up` (via `scripts/camera_setup.sh`) generates `.demo/pid-config.json` (source swapped,
+everything else copied from `configs/pid/config.json`) and passes it, and the camera device, to
+`docker-compose.yml` through `PID_CONFIG_FILE`, `USB_CAMERA_DEVICE` and `USB_CAMERA_GID`. Benchmark targets refuse `CAMERA`. Details:
+`docs/user-guide/how-to-guides/configure-usb-camera.md`. Use the manual RTSP edit below only for
+a permanent deployment.
 
 ## Use a live RTSP camera
 

@@ -72,6 +72,8 @@ AIG_SERVER_ACTIVE = False
 # Product Associations Dictionary
 product_associations = {}
 product_association_lookup = {}
+# Generate ads for detected objects that have no row in ProductAssociations.csv (used for live cameras).
+ALLOW_UNKNOWN_PRODUCTS = os.getenv('AD_ALLOW_UNKNOWN_PRODUCTS', 'false').lower() == 'true'
 # Product -> provisioned predefined video ad info (path/mimetype/duration), if any
 product_video_paths = {}
 
@@ -483,10 +485,10 @@ class Ad_Generator(threading.Thread):
             normalization_ns += time.perf_counter_ns() - stage_start
             stage_start = time.perf_counter_ns()
             resolved = product_association_lookup.get(normalized)
-            if not resolved:
-                lookup_ns += time.perf_counter_ns() - stage_start
-                continue
-            if resolved not in product_associations:
+            if (not resolved or resolved not in product_associations) and ALLOW_UNKNOWN_PRODUCTS and normalized:
+                # Live camera: any detected object gets an ad built from its label alone
+                resolved = normalized
+            elif not resolved or resolved not in product_associations:
                 lookup_ns += time.perf_counter_ns() - stage_start
                 continue
             lookup_ns += time.perf_counter_ns() - stage_start

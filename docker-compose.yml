@@ -69,7 +69,8 @@ services:
       - "/tmp:/tmp"
       - "./configs/pid/models/object_detection:/home/pipeline-server/object_detection"
       - "./configs/pid/videos:/home/pipeline-server/resources/externalvideos"
-      - ./configs/pid/config.json:/home/pipeline-server/config.json
+      # make demo CAMERA=... points PID_CONFIG_FILE at a generated config that reads the camera
+      - ${PID_CONFIG_FILE:-./configs/pid/config.json}:/home/pipeline-server/config.json
     group_add:
       # render group ID for ubuntu 20.04 host OS
       - "109"
@@ -79,6 +80,8 @@ services:
       - "992"
       # render group ID for ubuntu 26.04 host OS
       - "990"
+      # group of the USB camera chosen by make demo (video group by default)
+      - "${USB_CAMERA_GID:-44}"
     device_cgroup_rules:
       # Default run - device-cgroup-rule='c 189:* rmw'
       # Selective rules can be applied for deployment
@@ -89,9 +92,11 @@ services:
       # Following devices under /dev filesystem will be needed based on usecase
       # dri - GPU
       # accel - NPU
+      # usb-camera - the camera chosen by make demo CAMERA=usb|/dev/videoN (nothing otherwise)
       # Selective mount can be done for deployment as mounting whole /dev is not recommended
       - "${DRI_MOUNT_PATH:-/dev/null}:/dev/dri"
       - "${ACCEL_MOUNT_PATH:-/dev/null}:/dev/accel"
+      - "${USB_CAMERA_DEVICE:-/dev/null}:/dev/usb-camera"
 
   mediamtx:
     image: bluenviron/mediamtx:1.21.4
@@ -119,9 +124,75 @@ services:
       - MTX_AUTHINTERNALUSERS_VIEWER_PATHS_0=cam1
       - MTX_WEBRTCTRACKGATHERTIMEOUT=20s
       - MTX_WEBRTC=yes
+      - MTX_RTSPTRANSPORTS=tcp
+      # Anyone may watch; only containers on the app network (APP_NETWORK_SUBNET) and this host may publish, so
+      # another machine on the LAN cannot replace the streams exposed for headless demos.
+      - MTX_AUTHINTERNALUSERS_0_USER=any
+      - MTX_AUTHINTERNALUSERS_0_PASS=
+      - MTX_AUTHINTERNALUSERS_0_PERMISSIONS_0_ACTION=read
+      - MTX_AUTHINTERNALUSERS_0_PERMISSIONS_1_ACTION=playback
+      - MTX_AUTHINTERNALUSERS_1_USER=any
+      - MTX_AUTHINTERNALUSERS_1_PASS=
+      - MTX_AUTHINTERNALUSERS_1_IPS=127.0.0.1/32,${APP_NETWORK_SUBNET:-172.28.64.0/24}
+      - MTX_AUTHINTERNALUSERS_1_PERMISSIONS_0_ACTION=publish
       - MTX_WEBRTCICESERVERS2_0_URL=turn:${HOST_IP}:${COTURN_UDP_PORT}
       - MTX_WEBRTCICESERVERS2_0_USERNAME=${MTX_WEBRTCICESERVERS2_0_USERNAME}
       - MTX_WEBRTCICESERVERS2_0_PASSWORD=${MTX_WEBRTCICESERVERS2_0_PASSWORD}
+    ports:
+      # RTSP output for headless demos; make demo binds it to the box's network address only when
+      # there is no screen, loopback otherwise.
+      - "${RTSP_BIND_IP:-127.0.0.1}:8554:8554"
+    networks:
+    - app_network
+
+  # Headless demos only (profile "headless", started by make demo): VLC cannot decode the VP9 stream
+  # the pipeline publishes for WebRTC, so it is re-encoded to H.264 on path samplestream-h264.
+  rtsp-h264:
+    image: ${DOCKER_REGISTRY}${DLSTREAMER_PIPELINE_SERVER_IMAGE}
+    container_name: rtsp-h264
+    profiles: ["headless"]
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        while true; do
+          ffmpeg -hide_banner -loglevel error -rtsp_transport tcp -i rtsp://mediamtx:8554/samplestream \
+            -an -r 25 -c:v libx264 -preset ultrafast -tune zerolatency -pix_fmt yuv420p -g 50 \
+            -f rtsp -rtsp_transport tcp rtsp://mediamtx:8554/samplestream-h264
+          sleep 2
+        done
+    depends_on:
+      - mediamtx
+    networks:
+    - app_network
+
+  # Headless demos only: publishes the detection video and the current generated ad side by side on
+  # path samplestream-ads, so the vlc link shows the ads too (there is no browser to show them).
+  rtsp-ads:
+    image: ${DOCKER_REGISTRY}${DLSTREAMER_PIPELINE_SERVER_IMAGE}
+    container_name: rtsp-ads
+    profiles: ["headless"]
+    restart: unless-stopped
+    read_only: true
+    user: "1000:1000"
+    security_opt:
+      - no-new-privileges
+    entrypoint: ["python3", "/opt/rtsp_ads.py"]
+    environment:
+      SOURCE_URL: rtsp://mediamtx:8554/samplestream-h264
+      TARGET_URL: rtsp://mediamtx:8554/samplestream-ads
+      AD_URL: http://web-ui:5000/get_current_advertisement
+    volumes:
+      - ./scripts/rtsp_ads.py:/opt/rtsp_ads.py:ro
+    tmpfs:
+      - /tmp
+    depends_on:
+      - rtsp-h264
+      - web-ui
     networks:
     - app_network
 
@@ -216,6 +287,7 @@ services:
       - AIG_VIDEO_LOOP_SECONDS=${AIG_VIDEO_LOOP_SECONDS} # Duration of one loop pass through the generated frames in the encoded WEBP
       - AIG_VIDEO_NEGATIVE_PROMPT=${AIG_VIDEO_NEGATIVE_PROMPT} # Negative prompt discouraging blurry/jittery/distorted video output
       - AIG_VIDEO_PRECISION=${AIG_VIDEO_PRECISION:-f16} # Video model execution precision: f16 (default, much faster) or f32
+      - AIG_PRELOAD_IMAGE_MODEL=${AIG_PRELOAD_IMAGE_MODEL:-true} # Load the image model and warm it up at start so the first ad is not delayed
       - AIG_PRELOAD_VIDEO_MODEL=${AIG_PRELOAD_VIDEO_MODEL:-false} # Load the video model at server start instead of on the first video request
       - LIBVA_DRIVER_NAME=iHD #OpenVINO & OneAPI
       - VIDEO_GROUP_ID=44 #OpenVINO & OneAPI
@@ -302,6 +374,7 @@ services:
       - VIDEO_AD_DISPLAY_SECONDS=${VIDEO_AD_DISPLAY_SECONDS} # Must match AIG_VIDEO_LOOP_SECONDS (aig-server)
       - OBJECT_RECENCY_FRAME_COUNT=${OBJECT_RECENCY_FRAME_COUNT}
       - OBJECT_CONFIDENCE_THRESHOLD=${OBJECT_CONFIDENCE_THRESHOLD}
+      - AD_ALLOW_UNKNOWN_PRODUCTS=${AD_ALLOW_UNKNOWN_PRODUCTS:-false}
       - MQTT_BROKER=mqtt-broker
       - MQTT_PORT=1883
       - AIG_INFERENCE_DEVICE=${AIG_INFERENCE_DEVICE:-GPU} # Default Device to run the model on (e.g., CPU, GPU)
@@ -416,6 +489,10 @@ services:
 networks:
   app_network:
     driver: bridge
+    ipam:
+      config:
+        # Fixed so mediamtx can allow publishing from this subnet only; set APP_NETWORK_SUBNET if it clashes.
+        - subnet: ${APP_NETWORK_SUBNET:-172.28.64.0/24}
 
 volumes:
   vol_pipeline_root:

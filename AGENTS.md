@@ -33,6 +33,7 @@ make download_models   # Download/prepare YOLO11s, SDXL-Turbo, MiniLM (+ LTX-Vid
 make build             # Build all Docker images
 make up                # Validate env + models, start all containers
 make down              # Stop and remove containers + volumes
+make demo              # Start a demo on the sample video; CAMERA=usb | /dev/videoN | rtsp://... for a live camera (stop: make down)
 make status            # Stack health: containers, log errors, endpoint probes (alias: check_stack)
 make update-submodules # Fetch performance-tools; needed before any `make benchmark-*` target
 ```

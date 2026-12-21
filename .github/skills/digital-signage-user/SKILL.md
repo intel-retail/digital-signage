@@ -133,6 +133,7 @@ script path. `make help` lists them all.
 | `make up` | `check_models` → `check_env_variables` → `validate_host_ip` → `down` → `compose up -d` |
 | `make status` (alias `make check_stack`) | Stack health: containers, restart counts, recent log errors, endpoint probes (`scripts/check-stack.sh`) |
 | `make down` | Stops containers and removes volumes |
+| `make demo [CAMERA=usb\|/dev/videoN\|rtsp://...]` | Validates `CAMERA` (`scripts/camera.py`), then `make up` on the sample video or the camera; `CAMERA=` in `.env` sets the same source for plain `make up`. Prints a browser link, or opens one when a screen exists (`scripts/demo.sh`). Stop with `make down`. `make benchmark-*` refuse a command-line `CAMERA` and ignore the `.env` value |
 | `make build_copyleft_sources` | Builds images including copyleft-licensed sources |
 | `make update-submodules`, `make benchmark-*` | Fetch `performance-tools` and run benchmarks — see `docs/user-guide/how-to-guides/benchmarking.md`; not part of deployment |
 | `make check_models` / `check_env_variables` / `validate_host_ip` | The individual `make up` preconditions, runnable alone to isolate a failure |

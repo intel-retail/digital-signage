@@ -41,6 +41,7 @@ Additional how-to and deployment guides:
 
 - [How to build from source](docs/user-guide/get-started/build-from-source.md): Build the project and download AI models.
 - [How to configure predefined advertisements](docs/user-guide/how-to-guides/configure-predefined-ads.md): Set up static JPEG ads with product associations.
+- [How to use a USB or IP camera for a demo](docs/user-guide/how-to-guides/configure-usb-camera.md): Run `make demo CAMERA=usb` (or `/dev/videoN`, or `rtsp://...`) on a live camera.
 - [How to configure RTSP camera input](docs/user-guide/how-to-guides/configure-rtsp-camera.md): Use a live RTSP stream instead of simulation video.
 - [How to change inference device](docs/user-guide/how-to-guides/change-inference-device.md): Switch between CPU, GPU, or NPU for PID and AIG.
 - [How to switch simulation video](docs/user-guide/how-to-guides/switch-simulation-video.md): Replace the default simulation video with your own.

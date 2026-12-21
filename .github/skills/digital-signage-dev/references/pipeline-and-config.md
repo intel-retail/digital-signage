@@ -97,7 +97,10 @@ rtspsrc location=rtsp://user:pass@10.0.0.42:554/stream1 latency=100
 
 Two differences from the file source: `rtspsrc` needs `rtph264depay` to strip RTP framing before
 `h264parse`, and `loop=TRUE` is meaningless on a live stream. `RTSP_CAMERA_IP` exists in `.env`
-but nothing interpolates it automatically.
+but nothing interpolates it automatically. `make demo CAMERA=...` generates this pipeline for you
+(`scripts/demo_pipeline.py` writes `.demo/pid-config.json`; the compose overrides
+`docker-compose.yml` mounts it via `PID_CONFIG_FILE` and the USB device via `USB_CAMERA_DEVICE`/`USB_CAMERA_GID`) without
+touching `configs/pid/config.json`; a USB source is `v4l2src device=/dev/usb-camera ! decodebin`.
 
 ## Changing the detection model
 

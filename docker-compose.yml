@@ -276,6 +276,7 @@ services:
       - AIG_VIDEO_LOOP_SECONDS=${AIG_VIDEO_LOOP_SECONDS} # Duration of one loop pass through the generated frames in the encoded WEBP
       - AIG_VIDEO_NEGATIVE_PROMPT=${AIG_VIDEO_NEGATIVE_PROMPT} # Negative prompt discouraging blurry/jittery/distorted video output
       - AIG_VIDEO_PRECISION=${AIG_VIDEO_PRECISION:-f16} # Video model execution precision: f16 (default, much faster) or f32
+      - AIG_PRELOAD_IMAGE_MODEL=${AIG_PRELOAD_IMAGE_MODEL:-true} # Load the image model and warm it up at start so the first ad is not delayed
       - AIG_PRELOAD_VIDEO_MODEL=${AIG_PRELOAD_VIDEO_MODEL:-false} # Load the video model at server start instead of on the first video request
       - LIBVA_DRIVER_NAME=iHD #OpenVINO & OneAPI
       - VIDEO_GROUP_ID=44 #OpenVINO & OneAPI

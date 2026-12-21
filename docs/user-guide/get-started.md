@@ -156,7 +156,7 @@ https://localhost:5000
 You should see the live video stream and dynamic advertisements.
 
 > [!TIP]
-> To see the application working in one step, run `make demo` after the models are downloaded. Add `CAMERA=usb` to use your USB camera. Stop it with `make down`.
+> To see the application working in one step, run `make demo` after the models are downloaded. Add `CAMERA=usb` to use your USB camera. Stop it with `make down`. After the one-time model download and build, `make demo` returns once the video stream and ad generation are ready.
 >
 > | Command | What it does |
 > |---|---|

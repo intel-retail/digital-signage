@@ -82,11 +82,22 @@ if ! $streaming; then
     echo "see: make status and docker logs dlstreamer-pipeline-server"
 fi
 
+# The image model and ASe load and warm up in the background after start; opening the demo only once
+# they are ready means the first ad is not delayed by loading.
+aig_ready() {
+    docker logs aig-server 2>&1 | grep -qE "Image pipeline ready|warm-up (failed|is skipped)|warm-up skipped"
+}
+echo "Warming up ad generation (loading the image model can take a while)..."
+for ((i = 0; i < WAIT_SECONDS; i += 3)); do
+    if aig_ready; then break; fi
+    sleep 3
+done
+
 echo
 if $headless; then
     echo "Headless demo running. From another machine on the same network, run:"
     echo "  vlc rtsp://${address}:${RTSP_PORT}/${RTSP_PATH}"
-    echo "It shows the detection video (left) and the generated ad (right); the first ad takes about 20s."
+    echo "It shows the detection video (left) and the generated ad (right); ads appear shortly after an object is seen."
     echo "Detection video only: vlc rtsp://${address}:${RTSP_PORT}/samplestream-h264"
 elif command -v xdg-open >/dev/null 2>&1; then
     echo "Opening the demo in your browser: $url"

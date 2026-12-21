@@ -6,7 +6,8 @@ Run the application on a live camera instead of the sample video with one comman
 ## Prerequisites
 
 - The application is set up as described in [Get Started](../get-started.md): `.env` is filled in
-  and `make download_models` has finished.
+  and `make download_models` and `make build` have finished (both are one-time steps; how long they
+  take depends on your network and machine).
 - For a USB camera, a Linux host with the camera plugged in. Confirm that it shows up:
 
   ```bash
@@ -36,8 +37,7 @@ The demo validates `CAMERA` before it starts anything, then starts all services.
   ```
 
   This stream shows the detection video (left) and the current generated ad (right), so the ads
-  are visible without a browser. Before the first ad is ready (about 20 seconds, while the image
-  model loads) the right half reads "Waiting for an ad...". Paste only the `rtsp://...` address
+  are visible without a browser. Until the first ad is generated the right half reads "Waiting for an ad...". Paste only the `rtsp://...` address
   into VLC (Media > Open Network Stream). The detection video alone is on
   `rtsp://10.0.0.5:8554/samplestream-h264`.
 
@@ -116,13 +116,23 @@ device to the `dlstreamer-pipeline-server` container through the optional `PID_C
 `USB_CAMERA_DEVICE` and `USB_CAMERA_GID` variables in `docker-compose.yml`. Without `CAMERA` they
 fall back to the normal config and no camera. `configs/pid/config.json` is not modified.
 
+## How Long It Takes
+
+- **First time:** `make download_models` and `make build` are one-time steps and take the longest.
+- **`make demo`:** once models and images exist it waits for the video stream and for the image model
+  to load and warm up, so the web UI and the first ad are ready when it returns. If either does not
+  finish within the wait limit (`DEMO_WAIT_SECONDS`), the demo still starts and the first ad is slower.
+- **Video in the browser:** it can take a moment after the page opens, because the browser first
+  sets up the WebRTC connection. Ads are generated meanwhile, so one can appear before the video does.
+- **Headless:** the stream link works as soon as `make demo` returns; until the first ad is ready the
+  right half shows "Waiting for an ad...".
+
 ## Ads for Any Object
 
 On a live camera (`CAMERA` set), `make demo` sets `AD_ALLOW_UNKNOWN_PRODUCTS=true`, so any object the
 model detects gets an ad built from its label, even if it has no row in
 `web-ui/ProductAssociations.csv`. Catalogue items still use their configured cross-sell ads. The
 sample video keeps the default (`false`); set `AD_ALLOW_UNKNOWN_PRODUCTS=true` in `.env` to enable it there too.
-The first ad after a start takes about 20 seconds while the image model loads; later ads take about 3-4 seconds.
 
 ## Benchmarks Use the Sample Video
 

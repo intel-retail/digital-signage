@@ -205,5 +205,6 @@ Fields and settings are described in [Use MCP Agent Tools](./how-to-guides/use-m
 | `ASE_QDRANT_SCORE_MIN_THRESHOLD` | Minimum cosine similarity for a Qdrant result to count as a predefined-ad match.                                              |
 | `AIG_INFERENCE_DEVICE`           | Device for image generation (`CPU`, `GPU`, or `NPU`).                                                                         |
 | `AIG_VIDEO_INFERENCE_DEVICE`     | Device for video generation (`CPU` or `GPU`). Must match the AIG server's video model device.                                 |
+| `AIG_PRELOAD_IMAGE_MODEL`        | Loads and warms up the image model at AIG start (default `true`; needs `AIG_KEEP_MODEL_IN_MEMORY=true`).                      |
 | `AIG_PRELOAD_VIDEO_MODEL`        | Loads the video model at AIG start instead of on the first video request.                                                     |
 | `QSR_EVENTS_URL`                 | Optional endpoint that receives `product_detected` and `ad_displayed` events.                                                 |

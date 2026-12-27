@@ -99,7 +99,7 @@ services:
       - "${USB_CAMERA_DEVICE:-/dev/null}:/dev/usb-camera"
 
   mediamtx:
-    image: bluenviron/mediamtx:1.21.4
+    image: bluenviron/mediamtx:1.22.1
     container_name: mediamtx
     restart: unless-stopped
     read_only: true
@@ -217,7 +217,7 @@ services:
     - app_network
 
   ase-qdrant:
-    image: qdrant/qdrant:v1.20.2-unprivileged
+    image: qdrant/qdrant:v1.20.4-unprivileged
     hostname: ase-qdrant
     container_name: ase-qdrant
     user: "1000:1000"
@@ -396,7 +396,7 @@ services:
   # One-shot: the TLS cert directory is a host bind mount, and nginx runs as 2999
   # with no root, so ownership has to be fixed before it can write there.
   nginx-cert-init:
-    image: nginx:1.31.10 # Keep in step with the nginx service image below
+    image: nginx:1.31.11 # Keep in step with the nginx service image below
     container_name: nginx_cert_init
     user: "0:0"
     security_opt:
@@ -409,7 +409,7 @@ services:
       - ./configs/nginx/certs:/opt/nginx/certs:rw
 
   nginx:
-    image: nginx:1.31.10
+    image: nginx:1.31.11
     container_name: nginx_proxy
     read_only: true
     user: "2999:2999" # Use a non-root user for security
